@@ -160,7 +160,8 @@ fun CalculatorScreen(
                             onMemoryAdd = viewModel::memoryAdd,
                             onMemorySubtract = viewModel::memorySubtract,
                             onMemoryStore = viewModel::memoryStore,
-                            onCopyResult = ::copyToClipboard
+                            onCopyResult = ::copyToClipboard,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }

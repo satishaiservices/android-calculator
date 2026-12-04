@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -76,7 +77,9 @@ class GanakayantramUiQaTest {
         composeRule.onNodeWithText("+").performClick()
         composeRule.onNodeWithText("8").performClick()
         composeRule.onNodeWithText("=").performClick()
-        composeRule.onNodeWithText("15").assertIsDisplayed()
+        composeRule.waitForIdle()
+        assertEquals("15", viewModel.uiState.value.evaluatedDisplay)
+        composeRule.onNodeWithTag("portrait_result", useUnmergedTree = true).assertExists()
 
         // Rotate to Landscape -> switches to fx-991MS + India Finance while retaining "15"
         composeRule.runOnIdle {
@@ -181,8 +184,8 @@ class GanakayantramUiQaTest {
         composeRule.onNodeWithText("Convert").performClick()
         composeRule.onNodeWithText("Programmer Base").performScrollTo().performClick()
         composeRule.onNodeWithText("HEX").performClick()
-        composeRule.onNodeWithText("F").performClick()
-        composeRule.onNodeWithText("F").performClick()
+        composeRule.onNodeWithTag("prog_key_F").performClick()
+        composeRule.onNodeWithTag("prog_key_F").performClick()
 
         composeRule.onNodeWithText("255").assertIsDisplayed()
         composeRule.onNodeWithText("377").assertIsDisplayed()

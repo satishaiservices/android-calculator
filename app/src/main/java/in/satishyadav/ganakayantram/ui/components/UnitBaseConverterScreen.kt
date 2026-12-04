@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -733,7 +734,9 @@ private fun ProgKey(
         enabled = enabled,
         shape = RoundedCornerShape(10.dp),
         color = bg.copy(alpha = if (enabled) 1f else 0.35f),
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("prog_key_$label")
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
