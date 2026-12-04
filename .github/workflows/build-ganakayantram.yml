@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log || {
-            (grep -E "^e: |FAILED|AssertionError|Exception" test.log; awk '/FAILURE:/{flag=1} flag{print}' test.log) | sed -n '1,12p' | while IFS= read -r line; do
+            (grep -E "Unable to locate|Path is not a file|Contents of directory|FAILED|IllegalArgumentException|AssertionError" test.log; awk '/FAILURE:/{flag=1} flag{print}' test.log) | sed -n '1,18p' | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done
             exit 1
