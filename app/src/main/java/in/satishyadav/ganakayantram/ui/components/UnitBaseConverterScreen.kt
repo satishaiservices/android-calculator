@@ -79,12 +79,14 @@ fun UnitBaseConverterScreen(
             .padding(horizontal = if (isLandscape) 10.dp else 14.dp)
     ) {
         // Category Chips
-        LazyRow(
+        Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 4.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(vertical = 4.dp)
         ) {
-            items(ConverterCategory.entries) { cat ->
+            ConverterCategory.entries.forEach { cat ->
                 FilterChip(
                     selected = selectedCategory == cat,
                     onClick = {

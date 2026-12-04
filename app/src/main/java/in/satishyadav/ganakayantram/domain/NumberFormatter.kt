@@ -79,8 +79,8 @@ object NumberFormatter {
         if (normalized.compareTo(BigDecimal.ZERO) == 0) return "0"
         val absVal = normalized.abs()
         val plain = normalized.toPlainString()
-        return if (plain.length > 14 || absVal >= BigDecimal("1E10") || absVal < BigDecimal("1E-9")) {
-            normalized.round(MathContext(10, RoundingMode.HALF_UP))
+        return if (plain.length > 18 || absVal >= BigDecimal("1E16") || absVal < BigDecimal("1E-9")) {
+            normalized.round(MathContext(12, RoundingMode.HALF_UP))
                 .stripTrailingZeros()
                 .toString()
         } else {

@@ -64,8 +64,9 @@ object ExpressionParser {
     private const val MAX_FACTORIAL_INPUT = 170
     private const val MAX_EXPONENT_ABS = 1000.0
 
-    private val HIGH_PRECISION = MathContext(20, RoundingMode.HALF_UP)
-    private val DISPLAY_PRECISION = MathContext(12, RoundingMode.HALF_UP)
+    private val HIGH_PRECISION = MathContext(24, RoundingMode.HALF_UP)
+    private val DISPLAY_PRECISION = MathContext(16, RoundingMode.HALF_UP)
+    private val DOUBLE_PRECISION = MathContext(12, RoundingMode.HALF_UP)
 
     private val VARIABLE_NAMES = setOf("A", "B", "C", "D", "E", "F", "X", "Y", "M")
     private val FUNCTION_NAMES = setOf(
@@ -790,7 +791,7 @@ object ExpressionParser {
             }
 
             if (!resultDouble.isFinite()) throw ParserException("Value out of range")
-            return BigDecimal(resultDouble, DISPLAY_PRECISION)
+            return BigDecimal(resultDouble, DOUBLE_PRECISION)
         }
 
         private fun snapZero(value: Double): Double = if (abs(value) < 1e-12) 0.0 else value
