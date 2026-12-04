@@ -58,12 +58,6 @@ android {
             isIncludeAndroidResources = true
             all {
                 val sdkDir = layout.buildDirectory.dir("robolectric-sdks").get().asFile
-                it.doFirst {
-                    sdkDir.mkdirs()
-                    robolectricSdk.files.forEach { jar ->
-                        jar.copyTo(File(sdkDir, jar.name), overwrite = true)
-                    }
-                }
                 it.systemProperty("robolectric.offline", "true")
                 it.systemProperty("robolectric.dependency.dir", sdkDir.absolutePath)
                 it.testLogging {
@@ -130,6 +124,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -143,4 +138,13 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+val syncRobolectricSdks by tasks.registering(Copy::class) {
+    from(robolectricSdk)
+    into(layout.buildDirectory.dir("robolectric-sdks"))
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricSdks)
 }
