@@ -258,13 +258,13 @@ object ExpressionParser {
                     raw.add(Token.Operator('∠'))
                     i++
                 }
-                ch == '𝐏' -> {
+                input.startsWith("\uD835\uDC0F", i) -> {
                     raw.add(Token.Operator('P'))
-                    i++
+                    i += 2
                 }
-                ch == '𝐂' -> {
+                input.startsWith("\uD835\uDC02", i) -> {
                     raw.add(Token.Operator('C'))
-                    i++
+                    i += 2
                 }
                 ch == 'ⁿ' && i + 1 < n && input[i + 1] == '√' -> {
                     raw.add(Token.Operator('R'))
