@@ -67,7 +67,7 @@ jobs:
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log || {
             echo "=== ROBOLECTRIC DIR ==="
             ls -la app/build/robolectric-sdks/ || true
-            grep -E "IllegalArgumentException|Path is not a file|Unable to locate|Contents of directory|FAILED" test.log | sed -n '1,16p' | while IFS= read -r line; do
+            grep -A 5 "FAILED" test.log | sed -n '1,18p' | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done
             exit 1

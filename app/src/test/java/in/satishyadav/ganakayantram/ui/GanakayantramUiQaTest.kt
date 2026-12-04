@@ -2,11 +2,14 @@ package `in`.satishyadav.ganakayantram.ui
 
 import android.app.Application
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import `in`.satishyadav.ganakayantram.ui.theme.CoffeePalette
 import `in`.satishyadav.ganakayantram.ui.theme.GanakayantramTheme
@@ -32,7 +36,7 @@ import org.robolectric.annotation.Config
 import java.time.LocalTime
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w900dp-h900dp")
 class GanakayantramUiQaTest {
 
     @get:Rule
@@ -52,9 +56,12 @@ class GanakayantramUiQaTest {
 
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
+            val isLand = activeConfig.value.orientation == Configuration.ORIENTATION_LANDSCAPE
             GanakayantramTheme(darkTheme = state.isDarkTheme) {
                 CompositionLocalProvider(LocalConfiguration provides activeConfig.value) {
-                    CalculatorScreen(state = state, viewModel = viewModel)
+                    Box(modifier = Modifier.size(if (isLand) 891.dp else 411.dp, if (isLand) 411.dp else 891.dp)) {
+                        CalculatorScreen(state = state, viewModel = viewModel)
+                    }
                 }
             }
         }
@@ -134,23 +141,25 @@ class GanakayantramUiQaTest {
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
             GanakayantramTheme(darkTheme = false) {
-                CalculatorScreen(state = state, viewModel = viewModel)
+                Box(modifier = Modifier.size(411.dp, 891.dp)) {
+                    CalculatorScreen(state = state, viewModel = viewModel)
+                }
             }
         }
 
         composeRule.onNodeWithContentDescription("About Gaṇakayantram").performClick()
 
-        composeRule.onNodeWithText("Taboola and MSN", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("- Email: hello@satishyadav.in").assertIsDisplayed()
-        composeRule.onNodeWithText("- Website: www.satishyadav.in").assertIsDisplayed()
-        composeRule.onNodeWithText("- Phone/WhatsApp: +91-973-833-0729 (India)").assertIsDisplayed()
-        composeRule.onNodeWithText("- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/").assertIsDisplayed()
+        composeRule.onNodeWithText("Taboola and MSN", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("- Email: hello@satishyadav.in").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("- Website: www.satishyadav.in").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("- Phone/WhatsApp: +91-973-833-0729 (India)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/").performScrollTo().assertIsDisplayed()
 
         // Clicking external links when offline / without external apps must never crash
-        composeRule.onNodeWithText("- Email: hello@satishyadav.in").performClick()
-        composeRule.onNodeWithText("- Website: www.satishyadav.in").performClick()
-        composeRule.onNodeWithText("- Phone/WhatsApp: +91-973-833-0729 (India)").performClick()
-        composeRule.onNodeWithText("- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/").performClick()
+        composeRule.onNodeWithText("- Email: hello@satishyadav.in").performScrollTo().performClick()
+        composeRule.onNodeWithText("- Website: www.satishyadav.in").performScrollTo().performClick()
+        composeRule.onNodeWithText("- Phone/WhatsApp: +91-973-833-0729 (India)").performScrollTo().performClick()
+        composeRule.onNodeWithText("- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Close").performClick()
     }
@@ -163,7 +172,9 @@ class GanakayantramUiQaTest {
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
             GanakayantramTheme(darkTheme = false) {
-                CalculatorScreen(state = state, viewModel = viewModel)
+                Box(modifier = Modifier.size(411.dp, 891.dp)) {
+                    CalculatorScreen(state = state, viewModel = viewModel)
+                }
             }
         }
 
