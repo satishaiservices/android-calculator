@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_background_day">#FAF5F0</color>
+    <color name="launch_background_night">#120B09</color>
+</resources>

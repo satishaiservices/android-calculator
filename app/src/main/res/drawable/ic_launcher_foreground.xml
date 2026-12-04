@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Minimalist Geometric Abacus / Calculator Grid Frame (within 66x66 safe zone) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FAF5F0"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35,28 L73,28 A7,7 0 0 1 80,35 L80,73 A7,7 0 0 1 73,80 L35,80 A7,7 0 0 1 28,73 L28,35 A7,7 0 0 1 35,28 Z" />
+
+    <!-- Display / Abacus Beam Divider -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FAF5F0"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M29.5,43 L78.5,43" />
+
+    <!-- Display Readout Indicator Bar -->
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M56,34.5 L71,34.5 A1.8,1.8 0 0 1 71,38.1 L56,38.1 A1.8,1.8 0 0 1 56,34.5 Z" />
+
+    <!-- Upper Abacus Rods / Bead Matrix Row 1 -->
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M38.5,51.5 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M51,51.5 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M67.5,51.5 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+
+    <!-- Lower Abacus / Key Grid Row 2 -->
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M38.5,67 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+    <path
+        android:fillColor="#FAF5F0"
+        android:pathData="M51,67 m-3.6,0 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0" />
+
+    <!-- Burnished Copper Accent Key / Equals Pill -->
+    <path
+        android:fillColor="#B87333"
+        android:pathData="M62,62.5 L73,62.5 A3.5,3.5 0 0 1 73,71.5 L62,71.5 A3.5,3.5 0 0 1 62,62.5 Z" />
+
+</vector>
