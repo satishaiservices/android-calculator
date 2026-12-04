@@ -38,7 +38,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew lintDebug --stacktrace 2>&1 | tee lint.log || {
-            grep -E "FAILURE:|What went wrong:|> |e: |Error:" lint.log | head -n 8 | while IFS= read -r line; do
+            (grep -E "^e: |^> (Execution failed|Could not|A problem|Compilation)" lint.log; awk '/FAILURE:/{flag=1} flag{print}' lint.log) | head -n 9 | while IFS= read -r line; do
               echo "::error::LINT: $line"
             done
             exit 1
@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log || {
-            grep -E "FAILURE:|What went wrong:|> |e: |FAILED|Error:|Exception" test.log | head -n 8 | while IFS= read -r line; do
+            (grep -E "^e: |FAILED|AssertionError|Exception" test.log; awk '/FAILURE:/{flag=1} flag{print}' test.log) | head -n 9 | while IFS= read -r line; do
               echo "::error::TEST: $line"
             done
             exit 1
@@ -58,7 +58,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew compileDebugAndroidTestKotlin --stacktrace 2>&1 | tee androidtest.log || {
-            grep -E "FAILURE:|What went wrong:|> |e: |Error:" androidtest.log | head -n 8 | while IFS= read -r line; do
+            (grep -E "^e: |^> (Execution failed|Could not)" androidtest.log; awk '/FAILURE:/{flag=1} flag{print}' androidtest.log) | head -n 9 | while IFS= read -r line; do
               echo "::error::ANDROIDTEST: $line"
             done
             exit 1
