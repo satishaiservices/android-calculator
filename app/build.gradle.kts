@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val robolectricSdk by configurations.creating
+
 android {
     namespace = "in.satishyadav.ganakayantram"
     compileSdk = 36
@@ -55,6 +57,15 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                val sdkDir = layout.buildDirectory.dir("robolectric-sdks").get().asFile
+                it.doFirst {
+                    sdkDir.mkdirs()
+                    robolectricSdk.files.forEach { jar ->
+                        jar.copyTo(File(sdkDir, jar.name), overwrite = true)
+                    }
+                }
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", sdkDir.absolutePath)
                 it.jvmArgs(
                     "--add-opens=java.base/java.lang=ALL-UNNAMED",
                     "--add-opens=java.base/java.util=ALL-UNNAMED",
@@ -111,6 +122,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.kotlinx.coroutines.test)

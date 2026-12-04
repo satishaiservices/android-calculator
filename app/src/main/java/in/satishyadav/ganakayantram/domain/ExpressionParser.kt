@@ -308,6 +308,9 @@ object ExpressionParser {
                         lower == "pi" -> raw.add(Token.Identifier("pi"))
                         lower == "ans" -> raw.add(Token.Variable("ANS"))
                         lower == "ran#" || lower == "ran" -> raw.add(Token.Identifier("ran"))
+                        word == "C" && isPrecededByValue(raw) && isFollowedByDigitOrParen(input, i) -> {
+                            raw.add(Token.Operator('C'))
+                        }
                         word.length == 1 && word in VARIABLE_NAMES -> raw.add(Token.Variable(word))
                         word == "x" -> raw.add(Token.Variable("X"))
                         word == "y" -> raw.add(Token.Variable("Y"))
@@ -433,6 +436,18 @@ object ExpressionParser {
             out.add(current)
         }
         return out
+    }
+
+    private fun isPrecededByValue(tokens: List<Token>): Boolean {
+        val prev = tokens.lastOrNull() ?: return false
+        return prev is Token.Number || prev is Token.RightParen || prev is Token.Variable
+    }
+
+    private fun isFollowedByDigitOrParen(input: String, startIndex: Int): Boolean {
+        var idx = startIndex
+        while (idx < input.length && input[idx].isWhitespace()) idx++
+        val next = input.getOrNull(idx) ?: return false
+        return next.isDigit() || next == '('
     }
 
     private fun isConstant(name: String): Boolean = name == "pi" || name == "e" || name == "ran"
