@@ -38,7 +38,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew lintDebug --stacktrace 2>&1 | tee lint.log || {
-            (grep -E "^e: |^> (Execution failed|Could not|A problem|Compilation)" lint.log; awk '/FAILURE:/{flag=1} flag{print}' lint.log) | head -n 9 | while IFS= read -r line; do
+            (grep -E "^e: |Error:|\[.*\]$|^> (Execution failed|Could not|A problem|Compilation)" lint.log; awk '/FAILURE:/{flag=1} flag{print}' lint.log) | head -n 9 | while IFS= read -r line; do
               echo "::error::LINT: $line"
             done
             exit 1
