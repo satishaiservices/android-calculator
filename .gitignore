@@ -12,3 +12,5 @@ local.env
 *.keystore
 *.jks
 .kotlin/
+app/robolectric-sdks/
+dist/

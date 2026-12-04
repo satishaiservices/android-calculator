@@ -7,8 +7,6 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val robolectricSdk by configurations.creating
-
 android {
     namespace = "in.satishyadav.ganakayantram"
     compileSdk = 36
@@ -57,9 +55,11 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
-                val sdkDir = layout.buildDirectory.dir("robolectric-sdks").get().asFile
-                it.systemProperty("robolectric.offline", "true")
-                it.systemProperty("robolectric.dependency.dir", sdkDir.absolutePath)
+                val sdkDir = file("robolectric-sdks")
+                if (sdkDir.exists()) {
+                    it.systemProperty("robolectric.offline", "true")
+                    it.systemProperty("robolectric.dependency.dir", sdkDir.absolutePath)
+                }
                 it.testLogging {
                     exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                     showExceptions = true
@@ -123,8 +123,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -138,13 +136,4 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-}
-
-val syncRobolectricSdks by tasks.registering(Copy::class) {
-    from(robolectricSdk)
-    into(layout.buildDirectory.dir("robolectric-sdks"))
-}
-
-tasks.withType<Test>().configureEach {
-    dependsOn(syncRobolectricSdks)
 }

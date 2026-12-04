@@ -31,6 +31,23 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
+      - name: Cache Robolectric offline SDK JARs
+        uses: actions/cache@v4
+        with:
+          path: app/robolectric-sdks
+          key: robolectric-sdks-34-35-i7
+
+      - name: Pre-fetch Robolectric SDK 34 & 35 JARs
+        run: |
+          mkdir -p app/robolectric-sdks
+          if [ ! -f app/robolectric-sdks/android-all-instrumented-14-robolectric-10818077-i7.jar ]; then
+            curl -fL --retry 3 "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar" -o app/robolectric-sdks/android-all-instrumented-14-robolectric-10818077-i7.jar
+          fi
+          if [ ! -f app/robolectric-sdks/android-all-instrumented-15-robolectric-12650502-i7.jar ]; then
+            curl -fL --retry 3 "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/android-all-instrumented-15-robolectric-12650502-i7.jar" -o app/robolectric-sdks/android-all-instrumented-15-robolectric-12650502-i7.jar
+          fi
+          ls -lh app/robolectric-sdks/
+
       # ------------------------------------------------------------------
       # Mandatory Software Testing & QA Gate (Halts pipeline on any failure)
       # ------------------------------------------------------------------
