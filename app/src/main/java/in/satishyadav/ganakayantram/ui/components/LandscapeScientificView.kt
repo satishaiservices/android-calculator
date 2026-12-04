@@ -17,28 +17,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.CurrencyRupee
-import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Functions
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,10 +80,7 @@ fun LandscapeCalculatorWorkspace(
     onOpenSheet: (ScientificSheet) -> Unit,
     onOpenSheetWithConstTab: (Int) -> Unit,
     onCopyResult: (String) -> Unit,
-    onSendFinanceToCalc: (String) -> Unit,
-    onToggleThemeOverride: () -> Unit,
-    onOpenHistory: () -> Unit,
-    onOpenAbout: () -> Unit
+    onSendFinanceToCalc: (String) -> Unit
 ) {
     val keyColors = LocalCalculatorKeyColors.current
 
@@ -101,69 +88,42 @@ fun LandscapeCalculatorWorkspace(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(horizontal = 10.dp, vertical = 2.dp)
     ) {
-        // Compact Landscape Header with Mode Switcher (fx-991MS | India Finance)
+        // Compact Landscape Sub-Mode Switcher (fx-991MS | India Finance)
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(38.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surface
             ) {
-                GanakayantramMiniLogo(size = 24.dp)
-                Text(
-                    text = "Gaṇakayantram",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surface
-                ) {
-                    Row(modifier = Modifier.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        TabPill(
-                            label = "fx-991MS",
-                            icon = Icons.Rounded.Functions,
-                            selected = state.landscapeTab == LandscapeTab.SCIENTIFIC,
-                            onClick = { onSelectTab(LandscapeTab.SCIENTIFIC) }
-                        )
-                        TabPill(
-                            label = "India Finance",
-                            icon = Icons.Rounded.CurrencyRupee,
-                            selected = state.landscapeTab == LandscapeTab.INDIA_FINANCE,
-                            onClick = { onSelectTab(LandscapeTab.INDIA_FINANCE) }
-                        )
-                    }
+                Row(modifier = Modifier.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TabPill(
+                        label = "fx-991MS Scientific",
+                        icon = Icons.Rounded.Functions,
+                        selected = state.landscapeTab == LandscapeTab.SCIENTIFIC,
+                        onClick = { onSelectTab(LandscapeTab.SCIENTIFIC) }
+                    )
+                    TabPill(
+                        label = "India Finance (₹)",
+                        icon = Icons.Rounded.CurrencyRupee,
+                        selected = state.landscapeTab == LandscapeTab.INDIA_FINANCE,
+                        onClick = { onSelectTab(LandscapeTab.INDIA_FINANCE) }
+                    )
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenHistory, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Rounded.History, contentDescription = "History", modifier = Modifier.size(19.dp))
-                }
-                IconButton(
-                    onClick = { haptic.tick(); onToggleThemeOverride() },
-                    modifier = Modifier.size(34.dp)
-                ) {
-                    Icon(
-                        imageVector = if (state.isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = "Toggle Theme",
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(onClick = onOpenAbout, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.Rounded.Info, contentDescription = "About", modifier = Modifier.size(19.dp))
-                }
+            if (state.landscapeTab == LandscapeTab.SCIENTIFIC) {
+                Text(
+                    text = "S-V.P.A.M. • ${state.calcMode.label} • ${state.angleUnit.name}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

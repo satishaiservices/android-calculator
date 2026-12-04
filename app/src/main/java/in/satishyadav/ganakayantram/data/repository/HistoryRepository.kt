@@ -1,24 +1,23 @@
 package `in`.satishyadav.ganakayantram.data.repository
 
-import `in`.satishyadav.ganakayantram.data.local.CalculationHistoryDao
-import `in`.satishyadav.ganakayantram.data.local.CalculationHistoryEntity
+import `in`.satishyadav.ganakayantram.data.local.HistoryDao
+import `in`.satishyadav.ganakayantram.data.local.HistoryEntity
 import kotlinx.coroutines.flow.Flow
 
 class HistoryRepository(
-    private val dao: CalculationHistoryDao
+    private val dao: HistoryDao
 ) {
-    fun observeRecent(limit: Int = 50): Flow<List<CalculationHistoryEntity>> =
-        dao.observeRecent(limit)
+    fun observeLast100(): Flow<List<HistoryEntity>> = dao.observeLast100()
 
-    suspend fun record(expression: String, result: String) {
-        dao.insert(
-            CalculationHistoryEntity(
+    suspend fun record(expression: String, result: String, modeTag: String) {
+        dao.insertAndTrim(
+            HistoryEntity(
                 expression = expression,
                 result = result,
-                timestampEpochMs = System.currentTimeMillis()
+                modeTag = modeTag,
+                timestamp = System.currentTimeMillis()
             )
         )
-        dao.trimToLatest(100)
     }
 
     suspend fun delete(id: Long) {

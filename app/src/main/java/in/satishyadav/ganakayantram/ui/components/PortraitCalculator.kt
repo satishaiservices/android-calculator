@@ -21,18 +21,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `in`.satishyadav.ganakayantram.ui.CalculatorUiState
 import `in`.satishyadav.ganakayantram.ui.theme.LocalCalculatorKeyColors
-import `in`.satishyadav.ganakayantram.ui.theme.ThemeMode
 import `in`.satishyadav.ganakayantram.util.HapticHelper
 
 private enum class PortraitKeyKind {
@@ -82,10 +75,7 @@ fun PortraitCalculator(
     onMemoryAdd: () -> Unit,
     onMemorySubtract: () -> Unit,
     onMemoryStore: () -> Unit,
-    onCopyResult: (String) -> Unit,
-    onToggleThemeOverride: () -> Unit,
-    onOpenHistory: () -> Unit,
-    onOpenAbout: () -> Unit
+    onCopyResult: (String) -> Unit
 ) {
     val keyColors = LocalCalculatorKeyColors.current
     val backgroundColor by animateColorAsState(
@@ -103,68 +93,7 @@ fun PortraitCalculator(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
-            .statusBarsPadding()
     ) {
-        // Top App Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                GanakayantramMiniLogo(size = 30.dp)
-                Column {
-                    Text(
-                        text = "Gaṇakayantram",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    val modeLabel = when (state.themeMode) {
-                        ThemeMode.AUTO -> if (state.isDarkTheme) "Auto • Night" else "Auto • Day"
-                        ThemeMode.MANUAL_DAY -> "Manual • Day"
-                        ThemeMode.MANUAL_NIGHT -> "Manual • Night"
-                    }
-                    Text(
-                        text = modeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenHistory) {
-                    Icon(
-                        imageVector = Icons.Rounded.History,
-                        contentDescription = "Calculation History",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-                IconButton(onClick = {
-                    haptic.tick()
-                    onToggleThemeOverride()
-                }) {
-                    Icon(
-                        imageVector = if (state.isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = if (state.isDarkTheme) "Switch to Day Theme" else "Switch to Night Theme",
-                        tint = MaterialTheme.colorScheme.tertiary
-                    )
-                }
-                IconButton(onClick = onOpenAbout) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = "About Gaṇakayantram",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            }
-        }
-
         // 2-Line Display Area
         PortraitDisplay(
             state = state,

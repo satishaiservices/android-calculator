@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Hardened launcher for external URLs and email intents.
+ * Hardened launcher for external URLs, email, and phone/WhatsApp actions.
  * Validates URI schemes strictly and guards against ActivityNotFoundException / intent spoofing.
  */
 object SafeIntentLauncher {
@@ -33,6 +33,50 @@ object SafeIntentLauncher {
         val uri = Uri.parse("mailto:${Uri.encode(emailAddress)}?subject=${Uri.encode(subject)}")
         val mailIntent = Intent(Intent.ACTION_SENDTO, uri)
         return launchWithChooser(context, mailIntent, chooserTitle)
+    }
+
+    fun openPhoneOrWhatsApp(
+        context: Context,
+        phoneNumberE164: String,
+        whatsappDigits: String,
+        chooserTitle: String
+    ): Boolean {
+        val pm = context.packageManager
+        val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phoneNumberE164"))
+        val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$whatsappDigits")).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
+        }
+
+        val dialResolved = dialIntent.resolveActivity(pm) != null
+        val waResolved = waIntent.resolveActivity(pm) != null
+
+        val primary: Intent
+        val extras = mutableListOf<Intent>()
+        when {
+            dialResolved -> {
+                primary = dialIntent
+                if (waResolved) extras.add(waIntent)
+            }
+            waResolved -> {
+                primary = waIntent
+            }
+            else -> return false
+        }
+
+        val chooser = Intent.createChooser(primary, chooserTitle).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (extras.isNotEmpty()) {
+                putExtra(Intent.EXTRA_INITIAL_INTENTS, extras.toTypedArray())
+            }
+        }
+        return try {
+            context.startActivity(chooser)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     private fun launchWithChooser(

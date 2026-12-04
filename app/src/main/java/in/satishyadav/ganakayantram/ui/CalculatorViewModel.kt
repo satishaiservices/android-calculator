@@ -3,8 +3,8 @@ package `in`.satishyadav.ganakayantram.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import `in`.satishyadav.ganakayantram.data.local.CalculationHistoryEntity
-import `in`.satishyadav.ganakayantram.data.local.GanakayantramDatabase
+import `in`.satishyadav.ganakayantram.data.local.AppDatabase
+import `in`.satishyadav.ganakayantram.data.local.HistoryEntity
 import `in`.satishyadav.ganakayantram.data.repository.HistoryRepository
 import `in`.satishyadav.ganakayantram.domain.AngleUnit
 import `in`.satishyadav.ganakayantram.domain.CalcMode
@@ -33,6 +33,11 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.time.LocalTime
+
+enum class AppDestination {
+    CALCULATOR,
+    CONVERTER
+}
 
 enum class LandscapeTab {
     SCIENTIFIC,
@@ -99,11 +104,12 @@ data class CalculatorUiState(
     ),
     val replayHistory: List<String> = emptyList(),
     val replayIndex: Int = -1,
+    val destination: AppDestination = AppDestination.CALCULATOR,
     val landscapeTab: LandscapeTab = LandscapeTab.SCIENTIFIC,
     val activeSheet: ScientificSheet = ScientificSheet.NONE,
     val themeMode: ThemeMode = ThemeMode.AUTO,
     val currentLocalTime: LocalTime = LocalTime.now(),
-    val history: List<CalculationHistoryEntity> = emptyList()
+    val history: List<HistoryEntity> = emptyList()
 ) {
     val isDarkTheme: Boolean
         get() = ThemeSchedule.isNightThemeActive(themeMode, currentLocalTime)
@@ -121,7 +127,7 @@ data class CalculatorUiState(
 class CalculatorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: HistoryRepository = HistoryRepository(
-        GanakayantramDatabase.getInstance(application).calculationHistoryDao()
+        AppDatabase.getInstance(application).historyDao()
     )
 
     private val _uiState = MutableStateFlow(CalculatorUiState())
@@ -129,7 +135,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     init {
         viewModelScope.launch {
-            repository.observeRecent(50).collect { entries ->
+            repository.observeLast100().collect { entries ->
                 _uiState.update { it.copy(history = entries) }
             }
         }
@@ -151,6 +157,18 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             it.copy(
                 themeMode = ThemeMode.AUTO,
                 currentLocalTime = LocalTime.now()
+            )
+        }
+    }
+
+    fun toggleDestination() {
+        _uiState.update {
+            it.copy(
+                destination = if (it.destination == AppDestination.CALCULATOR) {
+                    AppDestination.CONVERTER
+                } else {
+                    AppDestination.CALCULATOR
+                }
             )
         }
     }
@@ -497,7 +515,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun evaluate() {
+    fun evaluate(isScientificContext: Boolean = false) {
         val snapshot = _uiState.value
         val expr = snapshot.expression.trim()
         if (expr.isEmpty()) return
@@ -539,8 +557,13 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 }
 
                 if (expr != result.formatted) {
+                    val modeTag = when {
+                        snapshot.calcMode != CalcMode.COMP -> snapshot.calcMode.label
+                        isScientificContext -> "SCI"
+                        else -> "STD"
+                    }
                     viewModelScope.launch {
-                        repository.record(expr, result.formatted)
+                        repository.record(expr, result.formatted, modeTag)
                     }
                 }
             }
@@ -554,6 +577,12 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                     )
                 }
             }
+        }
+    }
+
+    fun recordCustomHistory(expression: String, result: String, modeTag: String) {
+        viewModelScope.launch {
+            repository.record(expression, result, modeTag)
         }
     }
 
@@ -862,7 +891,14 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     // History sheet callbacks
     fun useHistoryExpression(expression: String) {
         _uiState.update { state ->
-            applyExpressionChange(state.copy(justEvaluated = false), expression, expression.length)
+            applyExpressionChange(
+                state.copy(
+                    destination = AppDestination.CALCULATOR,
+                    justEvaluated = false
+                ),
+                expression,
+                expression.length
+            )
         }
     }
 
