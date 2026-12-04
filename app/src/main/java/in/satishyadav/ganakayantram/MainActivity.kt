@@ -61,25 +61,7 @@ class MainActivity : ComponentActivity() {
             GanakayantramTheme(darkTheme = state.isDarkTheme) {
                 CalculatorScreen(
                     state = state,
-                    onDigit = viewModel::appendDigit,
-                    onDecimal = viewModel::appendDecimalPoint,
-                    onOperator = viewModel::appendOperator,
-                    onPostfix = viewModel::appendPostfix,
-                    onFunction = viewModel::appendFunction,
-                    onConstant = viewModel::appendConstant,
-                    onParenthesis = viewModel::appendSmartParenthesis,
-                    onToggleSign = viewModel::toggleSign,
-                    onBackspace = viewModel::backspace,
-                    onClearAll = viewModel::clearAll,
-                    onEvaluate = viewModel::evaluate,
-                    onToggleScientific = viewModel::toggleScientific,
-                    onToggleAngleUnit = viewModel::toggleAngleUnit,
-                    onToggleThemeOverride = viewModel::toggleThemeOverride,
-                    onResetThemeToAuto = viewModel::resetThemeToAuto,
-                    onUseHistoryExpression = viewModel::useHistoryExpression,
-                    onUseHistoryResult = viewModel::useHistoryResult,
-                    onDeleteHistoryEntry = viewModel::deleteHistoryEntry,
-                    onClearHistory = viewModel::clearHistory
+                    viewModel = viewModel
                 )
             }
         }
