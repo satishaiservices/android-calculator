@@ -62,7 +62,6 @@ jobs:
           }
 
       - name: Run Full Unit, Security & Robolectric UI QA Suite
-        continue-on-error: true
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log || {
@@ -98,7 +97,7 @@ jobs:
       - name: Build Release APK, Play Store AAB & Debug APK
         run: ./gradlew assembleRelease bundleRelease assembleDebug --stacktrace
 
-      - name: Stage verified APK and AAB into dist/
+      - name: Stage and sign verified APK and AAB into dist/
         run: |
           mkdir -p dist
           test -f app/build/outputs/apk/release/ganakayantram.apk
@@ -107,6 +106,12 @@ jobs:
           cp app/build/outputs/apk/release/ganakayantram.apk dist/ganakayantram.apk
           cp app/build/outputs/bundle/release/app-release.aab dist/ganakayantram.aab
           cp app/build/outputs/apk/debug/ganakayantram-debug.apk dist/ganakayantram-debug.apk
+          if [ ! -f ~/.android/debug.keystore ]; then
+            mkdir -p ~/.android
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey dist/ganakayantram.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/ganakayantram.apk
           ls -lh dist/
 
       - name: Upload Release APK (dist/ganakayantram.apk)

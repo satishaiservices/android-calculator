@@ -73,12 +73,17 @@ class GanakayantramUiQaTest {
         assertTrue(composeRule.onAllNodesWithText("fx-991MS Scientific").fetchSemanticsNodes().isEmpty())
 
         // Perform 7 + 8 = 15 in Portrait
-        composeRule.onNodeWithText("7").performClick()
-        composeRule.onNodeWithText("+").performClick()
-        composeRule.onNodeWithText("8").performClick()
-        composeRule.onNodeWithText("=").performClick()
+        composeRule.onNodeWithTag("portrait_key_7").performClick()
+        composeRule.onNodeWithTag("portrait_key_+").performClick()
+        composeRule.onNodeWithTag("portrait_key_8").performClick()
+        composeRule.onNodeWithTag("portrait_key_=").performClick()
         composeRule.waitForIdle()
-        assertEquals("15", viewModel.uiState.value.evaluatedDisplay)
+        val ui = viewModel.uiState.value
+        assertEquals(
+            "Expected 15 (expr='${ui.expression}', err='${ui.errorMessage}', eval='${ui.evaluatedDisplay}')",
+            "15",
+            ui.evaluatedDisplay
+        )
         composeRule.onNodeWithTag("portrait_result", useUnmergedTree = true).assertExists()
 
         // Rotate to Landscape -> switches to fx-991MS + India Finance while retaining "15"

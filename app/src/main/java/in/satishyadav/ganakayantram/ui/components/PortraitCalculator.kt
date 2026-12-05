@@ -427,29 +427,16 @@ private fun PortraitKey(
     onClick: () -> Unit
 ) {
     val keyColors = LocalCalculatorKeyColors.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = tween(75),
-        label = "pKeyScale"
-    )
-
     val (container, content) = resolvePortraitColors(kind, keyColors)
     val shape = RoundedCornerShape(20.dp)
 
     Surface(
         onClick = onClick,
-        interactionSource = interactionSource,
         shape = shape,
         color = container,
         modifier = modifier
             .fillMaxSize()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(shape)
+            .testTag("portrait_key_$label")
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
