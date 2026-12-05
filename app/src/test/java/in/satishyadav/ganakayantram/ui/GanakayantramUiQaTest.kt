@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,7 +20,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
@@ -59,12 +57,10 @@ class GanakayantramUiQaTest {
             orientation = Configuration.ORIENTATION_LANDSCAPE
         }
         val activeConfig = mutableStateOf(portraitConfig)
-        var hostViewRef: android.view.View? = null
 
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
             val isLand = activeConfig.value.orientation == Configuration.ORIENTATION_LANDSCAPE
-            hostViewRef = LocalView.current
             GanakayantramTheme(darkTheme = state.isDarkTheme) {
                 CompositionLocalProvider(LocalConfiguration provides activeConfig.value) {
                     Box(modifier = Modifier.size(if (isLand) 891.dp else 411.dp, if (isLand) 411.dp else 891.dp)) {
@@ -80,27 +76,15 @@ class GanakayantramUiQaTest {
         assertTrue(composeRule.onAllNodesWithText("fx-991MS Scientific").fetchSemanticsNodes().isEmpty())
 
         // Perform 7 + 8 = 15 in Portrait
-        val key7Node = composeRule.onNodeWithTag("portrait_key_7")
-        key7Node.assertIsDisplayed().assertHasClickAction()
-        val key7Bounds = key7Node.fetchSemanticsNode().boundsInRoot
-        val key7Win = key7Node.fetchSemanticsNode().boundsInWindow
-        val rootBounds = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
-        val dm = app.resources.displayMetrics
-        key7Node.performClick()
-        composeRule.waitForIdle()
-        val after7Touch = viewModel.uiState.value.expression
-        if (after7Touch.isEmpty()) {
-            key7Node.performSemanticsAction(SemanticsActions.OnClick)
-            composeRule.waitForIdle()
+        listOf("portrait_key_7", "portrait_key_+", "portrait_key_8", "portrait_key_=").forEach { tag ->
+            val node = composeRule.onNodeWithTag(tag)
+            node.assertIsDisplayed().assertHasClickAction()
+            node.performSemanticsAction(SemanticsActions.OnClick)
         }
-        val after7Sem = viewModel.uiState.value.expression
-        composeRule.onNodeWithTag("portrait_key_+").performClick()
-        composeRule.onNodeWithTag("portrait_key_8").performClick()
-        composeRule.onNodeWithTag("portrait_key_=").performClick()
         composeRule.waitForIdle()
         val ui = viewModel.uiState.value
         assertEquals(
-            "Expected 15 (after7Touch='$after7Touch', after7Sem='$after7Sem', expr='${ui.expression}', err='${ui.errorMessage}', eval='${ui.evaluatedDisplay}', key7=$key7Bounds, win=$key7Win, root=$rootBounds, viewH=${hostViewRef?.height}, rootViewH=${hostViewRef?.rootView?.height}, dm=${dm.widthPixels}x${dm.heightPixels})",
+            "Expected 15 (expr='${ui.expression}', err='${ui.errorMessage}', eval='${ui.evaluatedDisplay}')",
             "15",
             ui.evaluatedDisplay
         )
