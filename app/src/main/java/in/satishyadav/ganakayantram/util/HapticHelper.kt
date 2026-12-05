@@ -25,8 +25,8 @@ class HapticHelper(context: Context) {
         val v = vibrator ?: return
         if (!v.hasVibrator()) return
         runCatching {
-            val effect = if (isStrong) {
-                VibrationEffect.createOneShot(18L, 110)
+            val effect = if (isStrong || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                VibrationEffect.createOneShot(if (isStrong) 18L else 8L, if (isStrong) 110 else 60)
             } else {
                 VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
             }

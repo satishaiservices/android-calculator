@@ -430,30 +430,29 @@ private fun PortraitKey(
     val (container, content) = resolvePortraitColors(kind, keyColors)
     val shape = RoundedCornerShape(20.dp)
 
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = container,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxSize()
+            .clip(shape)
+            .background(container)
+            .clickable(onClick = onClick)
             .testTag("portrait_key_$label")
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                fontSize = when {
-                    label == "=" || label == "+" || label == "−" || label == "×" || label == "÷" -> 28.sp
-                    label.length > 2 -> 18.sp
-                    else -> 24.sp
-                },
-                fontWeight = if (kind == PortraitKeyKind.EQUALS || kind == PortraitKeyKind.OPERATOR) {
-                    FontWeight.SemiBold
-                } else {
-                    FontWeight.Medium
-                },
-                color = content
-            )
-        }
+        Text(
+            text = label,
+            fontSize = when {
+                label == "=" || label == "+" || label == "−" || label == "×" || label == "÷" -> 28.sp
+                label.length > 2 -> 18.sp
+                else -> 24.sp
+            },
+            fontWeight = if (kind == PortraitKeyKind.EQUALS || kind == PortraitKeyKind.OPERATOR) {
+                FontWeight.SemiBold
+            } else {
+                FontWeight.Medium
+            },
+            color = content
+        )
     }
 }
 

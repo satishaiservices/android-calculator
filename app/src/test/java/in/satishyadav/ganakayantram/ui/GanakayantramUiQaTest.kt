@@ -12,12 +12,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -73,14 +75,18 @@ class GanakayantramUiQaTest {
         assertTrue(composeRule.onAllNodesWithText("fx-991MS Scientific").fetchSemanticsNodes().isEmpty())
 
         // Perform 7 + 8 = 15 in Portrait
-        composeRule.onNodeWithTag("portrait_key_7").performClick()
+        val key7Node = composeRule.onNodeWithTag("portrait_key_7")
+        key7Node.assertIsDisplayed().assertHasClickAction()
+        val key7Bounds = key7Node.fetchSemanticsNode().boundsInRoot
+        val rootBounds = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+        key7Node.performClick()
         composeRule.onNodeWithTag("portrait_key_+").performClick()
         composeRule.onNodeWithTag("portrait_key_8").performClick()
         composeRule.onNodeWithTag("portrait_key_=").performClick()
         composeRule.waitForIdle()
         val ui = viewModel.uiState.value
         assertEquals(
-            "Expected 15 (expr='${ui.expression}', err='${ui.errorMessage}', eval='${ui.evaluatedDisplay}')",
+            "Expected 15 (expr='${ui.expression}', err='${ui.errorMessage}', eval='${ui.evaluatedDisplay}', key7=$key7Bounds, root=$rootBounds)",
             "15",
             ui.evaluatedDisplay
         )

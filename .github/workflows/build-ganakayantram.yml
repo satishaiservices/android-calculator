@@ -97,21 +97,35 @@ jobs:
       - name: Build Release APK, Play Store AAB & Debug APK
         run: ./gradlew assembleRelease bundleRelease assembleDebug --stacktrace
 
-      - name: Stage and sign verified APK and AAB into dist/
+      - name: Stage, align, sign and verify APK and AAB into dist/
         run: |
           mkdir -p dist
           test -f app/build/outputs/apk/release/ganakayantram.apk
           test -f app/build/outputs/bundle/release/app-release.aab
           test -f app/build/outputs/apk/debug/ganakayantram-debug.apk
-          cp app/build/outputs/apk/release/ganakayantram.apk dist/ganakayantram.apk
           cp app/build/outputs/bundle/release/app-release.aab dist/ganakayantram.aab
-          cp app/build/outputs/apk/debug/ganakayantram-debug.apk dist/ganakayantram-debug.apk
+
           if [ ! -f ~/.android/debug.keystore ]; then
             mkdir -p ~/.android
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey dist/ganakayantram.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/ganakayantram.apk
+
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+
+          "$ZIPALIGN" -p -f 4 app/build/outputs/apk/release/ganakayantram.apk dist/ganakayantram.apk
+          "$APKSIGNER" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true dist/ganakayantram.apk
+          "$ZIPALIGN" -c 4 dist/ganakayantram.apk
+          "$APKSIGNER" verify --verbose --print-certs dist/ganakayantram.apk
+          "$AAPT2" dump badging dist/ganakayantram.apk | head -n 12
+
+          "$ZIPALIGN" -p -f 4 app/build/outputs/apk/debug/ganakayantram-debug.apk dist/ganakayantram-debug.apk
+          "$APKSIGNER" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true dist/ganakayantram-debug.apk
+          "$ZIPALIGN" -c 4 dist/ganakayantram-debug.apk
+          "$APKSIGNER" verify --verbose --print-certs dist/ganakayantram-debug.apk
+          "$AAPT2" dump badging dist/ganakayantram-debug.apk | head -n 12
+
           ls -lh dist/
 
       - name: Upload Release APK (dist/ganakayantram.apk)
